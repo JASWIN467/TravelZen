@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelZen — Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        .admin-layout {
+            display: flex;
+            min-height: calc(100vh - var(--nav-height));
+        }
+
+        .admin-sidebar {
+            width: 220px;
+            background: var(--surface-color);
+            border-right: 1px solid var(--border-color);
+            padding: 1.5rem 0;
+            flex-shrink: 0;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.25s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-item:hover,
+        .sidebar-item.active {
+            color: var(--accent-color);
+            background: rgba(34, 197, 94, 0.07);
+            border-left-color: var(--accent-color);
+        }
+
+        .sidebar-item i {
+            width: 18px;
+            text-align: center;
+        }
+
+        .admin-content {
+            flex: 1;
+            padding: 2rem;
+            overflow: auto;
+        }
+
+        .section-view {
+            display: none;
+        }
+
+        .section-view.active {
+            display: block;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        @media(max-width:900px) {
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-sidebar {
+                display: none;
+            }
+        }
+
+        .chart-card {
+            background: var(--surface-color);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .chart-card h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            color: var(--text-secondary);
+        }
+
+        .top-pkg-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.88rem;
+        }
+
+        .top-pkg-row:last-child {
+            border-bottom: none;
+        }
+
+        .search-filter-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .admin-search {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 16px;
+            background: var(--primary-color);
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-color);
+            font-family: var(--font-family);
+            outline: none;
+            font-size: 0.9rem;
+        }
+
+        .admin-search:focus {
+            border-color: var(--accent-color);
+        }
+
+        .status-select {
+            padding: 10px 14px;
+            background: var(--primary-color);
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-color);
+            font-family: var(--font-family);
+            outline: none;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(6px);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--surface-color);
+            border-radius: 20px;
+            padding: 2.5rem;
+            width: 90%;
+            max-width: 520px;
+            border: 1px solid var(--border-color);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .edit-btn {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--accent-color);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            padding: 5px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-right: 6px;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <span class="logo">
+            <div class="logo-icon"><svg viewBox="0 0 24 24">
+                    <path d="M2.00032 12.0001L10.9996 13L11.9996 22.0001L21.9996 2.00012L2.00032 12.0001Z" />
+                </svg></div>
+            Admin<span>Panel</span>
+        </span>
+        <div class="nav-links">
+            <a href="home.html">← Main Site</a>
+            <a href="#" onclick="logout()" style="color:#ef4444">Logout</a>
+        </div>
+    </nav>
+
+    <div class="admin-layout">
+        <aside class="admin-sidebar">
+            <div class="sidebar-item active" onclick="showSection('dashboard', this)"><i class="fas fa-chart-bar"></i>
+                Dashboard</div>
+            <div class="sidebar-item" onclick="showSection('add-package', this)"><i class="fas fa-plus-circle"></i> Add
+                Package</div>
+            <div class="sidebar-item" onclick="showSection('manage-packages', this)"><i class="fas fa-boxes"></i> Manage
+                Packages</div>
+            <div class="sidebar-item" onclick="showSection('bookings', this)"><i class="fas fa-calendar-check"></i> All
+                Bookings</div>
+            <div class="sidebar-item" onclick="showSection('users', this)"><i class="fas fa-users"></i> Users</div>
+        </aside>
+
+        <main class="admin-content">
+            <!-- Dashboard -->
+            <div id="dashboard" class="section-view active">
+                <h2 class="section-title" style="text-align:left;margin-bottom:1.5rem">Dashboard Overview</h2>
+                <div class="dashboard-grid">
+                    <div class="metric-card">
+                        <div class="num" id="total-packages">0</div>
+                        <div class="lbl">Total Packages</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="num" id="total-bookings">0</div>
+                        <div class="lbl">Total Bookings</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="num" id="total-revenue">₹0</div>
+                        <div class="lbl">Total Revenue</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="num" id="total-cancelled">0</div>
+                        <div class="lbl">Cancelled</div>
+                    </div>
+                </div>
+                <div class="analytics-grid">
+                    <div class="chart-card" style="grid-column:1/-1">
+                        <h4><i class="fas fa-chart-line" style="margin-right:8px;color:var(--accent-color)"></i>Monthly
+                            Revenue (Last 6 Months)</h4>
+                        <canvas id="revenue-chart" height="90"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h4><i class="fas fa-trophy" style="margin-right:8px;color:#f59e0b"></i>Top Packages</h4>
+                        <div id="top-packages-list"></div>
+                    </div>
+                    <div class="chart-card">
+                        <h4><i class="fas fa-pie-chart" style="margin-right:8px;color:var(--accent-color)"></i>Booking
+                            Status</h4>
+                        <canvas id="status-chart" height="160"></canvas>
+                    </div>
+                </div>
+                <h3 style="margin:2rem 0 1rem;font-size:1.05rem">Recent Bookings</h3>
+                <div class="admin-grid">
+                    <table id="bookings-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Package</th>
+                                <th>Date</th>
+                                <th>Travelers</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Add Package -->
+            <div id="add-package" class="section-view">
+                <h2 class="section-title" style="text-align:left;margin-bottom:1.5rem">Add New Package</h2>
+                <div class="form-container" style="max-width:620px;margin:0">
+                    <form id="add-package-form">
+                        <div class="form-group"><label>Destination Name</label><input type="text" name="name" required
+                                placeholder="e.g. Swiss Alps Adventure"></div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+                            <div class="form-group"><label>Price (₹)</label><input type="number" name="price" required
+                                    placeholder="e.g. ₹55,000" min="0"></div>
+                            <div class="form-group"><label>Pricing Info</label><input type="text" name="pricingInfo"
+                                    placeholder="e.g. Starting From • Per Person • Flights Included"></div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+                            <div class="form-group"><label>Duration</label><input type="text" name="duration"
+                                    placeholder="e.g. 5 Days" required></div>
+                            <div class="form-group"><label>Category</label><select name="category">
+                                    <option value="adventure">Adventure</option>
+                                    <option value="beach">Beach</option>
+                                    <option value="mountain">Mountain</option>
+                                    <option value="city">City</option>
+                                    <option value="cultural">Cultural</option>
+                                    <option value="luxury">Luxury</option>
+                                </select></div>
+                        </div>
+                        <div class="form-group"><label>Places Included</label><input type="text" name="places"
+                                placeholder="Comma separated, e.g. Bangkok, Pattaya" required></div>
+                        <div class="form-group"><label>Description</label><textarea name="description" rows="3" required
+                                placeholder="Describe the travel experience, inclusions, and highlights."></textarea></div>
+                        <div class="form-group"><label>Package Image</label><input type="file" name="image"
+                                accept="image/*" style="background:transparent;border:none;padding-left:0"></div>
+                        <button type="submit" class="btn" style="width:100%"><i class="fas fa-plus"></i> Add
+                            Package</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Manage Packages -->
+            <div id="manage-packages" class="section-view">
+                <h2 class="section-title" style="text-align:left;margin-bottom:1.5rem">Manage Packages</h2>
+                <div class="admin-grid">
+                    <table id="manage-packages-table">
+                        <thead>
+                            <tr>
+                                <th>Package Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Duration</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- All Bookings -->
+            <div id="bookings" class="section-view">
+                <h2 class="section-title" style="text-align:left;margin-bottom:1.5rem">All Bookings</h2>
+                <div class="search-filter-row">
+                    <input class="admin-search" id="booking-search" placeholder="Search by name, email, package...">
+                    <select class="status-select" id="booking-status-filter" onchange="loadAllBookings()">
+                        <option value="all">All Status</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="admin-grid">
+                    <table id="all-bookings-table">
+                        <thead>
+                            <tr>
+                                <th>Ref</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Package</th>
+                                <th>Date</th>
+                                <th>Travelers</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Users -->
+            <div id="users" class="section-view">
+                <h2 class="section-title" style="text-align:left;margin-bottom:1.5rem">All Users</h2>
+                <div class="admin-grid">
+                    <table id="users-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Joined</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Package Modal -->
+    <div class="modal-overlay" id="edit-modal">
+        <div class="modal-box">
+            <h3 style="margin-bottom:1.5rem"><i class="fas fa-edit"
+                    style="color:var(--accent-color);margin-right:8px"></i>Edit Package</h3>
+            <form id="edit-form">
+                <input type="hidden" id="edit-pkg-id">
+                <div class="form-group"><label>Name</label><input type="text" id="edit-name" required></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+                    <div class="form-group"><label>Price (₹)</label><input type="number" id="edit-price" required></div>
+                    <div class="form-group"><label>Pricing Info</label><input type="text" id="edit-pricingInfo"></div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+                    <div class="form-group"><label>Duration</label><input type="text" id="edit-duration" required></div>
+                    <div class="form-group"><label>Category</label><select id="edit-category">
+                            <option value="adventure">Adventure</option>
+                            <option value="beach">Beach</option>
+                            <option value="mountain">Mountain</option>
+                            <option value="city">City</option>
+                            <option value="cultural">Cultural</option>
+                            <option value="luxury">Luxury</option>
+                        </select></div>
+                </div>
+                <div class="form-group"><label>Places</label><input type="text" id="edit-places" required></div>
+                <div class="form-group"><label>Description</label><textarea id="edit-description" rows="3"
+                        required></textarea></div>
+                <div style="display:flex;gap:10px;margin-top:1rem">
+                    <button type="submit" class="btn" style="flex:1">Save Changes</button>
+                    <button type="button" onclick="document.getElementById('edit-modal').classList.remove('show')"
+                        class="btn-outline" style="flex:1">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        const API = API_URL;
+        const token = getToken();
+        const tzUser = getUser();
+        if (!token || !tzUser || tzUser.role !== 'admin') window.location.href = 'login.html';
+
+        function showSection(id, el) {
+            document.querySelectorAll('.section-view').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if (el) el.classList.add('active');
+        }
+
+        let revenueChart, statusChart;
+
+        async function loadDashboard() {
+            const [pkgRes, statsRes] = await Promise.all([
+                fetch(`${API}/packages`),
+                authFetch(`${API}/bookings/stats`)
+            ]);
+            const pkgs = await pkgRes.json();
+            const stats = statsRes ? await statsRes.json() : {};
+
+            document.getElementById('total-packages').textContent = pkgs.length;
+            document.getElementById('total-bookings').textContent = stats.total || 0;
+            document.getElementById('total-revenue').textContent = '₹' + (stats.revenue || 0).toLocaleString();
+            document.getElementById('total-cancelled').textContent = stats.cancelled || 0;
+
+            // Revenue chart
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const monthly = stats.monthly || [];
+            const ctx1 = document.getElementById('revenue-chart').getContext('2d');
+            if (revenueChart) revenueChart.destroy();
+            revenueChart = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: monthly.map(m => months[m._id.month - 1] + ' ' + m._id.year),
+                    datasets: [{ label: 'Revenue (₹)', data: monthly.map(m => m.revenue), borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.08)', tension: 0.4, fill: true, pointBackgroundColor: '#22c55e' }]
+                },
+                options: { responsive: true, plugins: { legend: { labels: { color: '#94a3b8' } } }, scales: { x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.04)' } }, y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.04)' } } } }
+            });
+
+            // Status chart
+            const ctx2 = document.getElementById('status-chart').getContext('2d');
+            if (statusChart) statusChart.destroy();
+            statusChart = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Confirmed', 'Cancelled'],
+                    datasets: [{ data: [stats.confirmed || 0, stats.cancelled || 0], backgroundColor: ['#22c55e', '#ef4444'], borderWidth: 0 }]
+                },
+                options: { responsive: true, plugins: { legend: { labels: { color: '#94a3b8' } } } }
+            });
+
+            // Top packages
+            const topList = document.getElementById('top-packages-list');
+            topList.innerHTML = (stats.topPackages || []).map((p, i) => `
+                <div class="top-pkg-row">
+                    <span>${i + 1}. ${p._id}</span>
+                    <span style="color:var(--accent-color);font-weight:600">${p.count} bookings</span>
+                </div>`).join('') || '<p style="color:var(--text-secondary);font-size:0.85rem">No data yet.</p>';
+
+            // Recent bookings
+            const bRes = await authFetch(`${API}/bookings`);
+            if (bRes) {
+                const bookings = await bRes.json();
+                const tbody = document.querySelector('#bookings-table tbody');
+                tbody.innerHTML = bookings.slice(0, 5).map(b => `<tr>
+                    <td>${b.name}</td>
+                    <td>${b.packageName || '—'}</td>
+                    <td>${b.date ? new Date(b.date).toLocaleDateString('en-IN') : '—'}</td>
+                    <td>${b.travelers}</td>
+                    <td style="color:var(--accent-color);font-weight:600">₹${(b.totalPrice || 0).toLocaleString()}</td>
+                </tr>`).join('');
+            }
+        }
+
+        async function loadManagePackages() {
+            const res = await fetch(`${API}/packages`);
+            const data = await res.json();
+            document.querySelector('#manage-packages-table tbody').innerHTML = data.map(pkg => `<tr>
+                <td>${pkg.name}</td>
+                <td style="text-transform:capitalize">${pkg.category || 'N/A'}</td>
+                <td>
+                    <div style="font-weight:700">₹${Number(pkg.price).toLocaleString()}</div>
+                    <div style="font-size:0.72rem;color:var(--text-secondary);margin-top:2px">${pkg.pricingInfo || ''}</div>
+                </td>
+                <td>${pkg.duration}</td>
+                <td>
+                    <button class="edit-btn" onclick="openEditModal(${JSON.stringify(pkg).replace(/"/g, '&quot;')})"><i class="fas fa-edit"></i> Edit</button>
+                    <button onclick="deletePackage('${pkg.id}')" style="background:#ef4444;color:white;border:none;padding:5px 12px;border-radius:6px;cursor:pointer;font-size:0.8rem;font-weight:600"><i class="fas fa-trash"></i> Del</button>
+                </td>
+            </tr>`).join('');
+        }
+
+        async function loadAllBookings() {
+            const search = document.getElementById('booking-search').value;
+            const status = document.getElementById('booking-status-filter').value;
+            let url = `${API}/bookings?`;
+            if (status !== 'all') url += `status=${status}&`;
+            if (search) url += `search=${encodeURIComponent(search)}`;
+            const res = await authFetch(url);
+            if (!res) return;
+            const data = await res.json();
+            document.querySelector('#all-bookings-table tbody').innerHTML = data.map(b => `<tr>
+                <td style="font-family:monospace;font-size:0.8rem">${b.bookingRef || '—'}</td>
+                <td>${b.name}</td><td>${b.email}</td><td>${b.packageName || '—'}</td>
+                <td>${b.date ? new Date(b.date).toLocaleDateString('en-IN') : '—'}</td>
+                <td>${b.travelers}</td>
+                <td>₹${(b.totalPrice || 0).toLocaleString()}</td>
+                <td><span class="badge ${b.status === 'Confirmed' ? 'badge-success' : 'badge-danger'}">${b.status}</span></td>
+            </tr>`).join('');
+        }
+
+        let bookingSearchTimeout;
+        document.getElementById('booking-search').addEventListener('input', () => {
+            clearTimeout(bookingSearchTimeout);
+            bookingSearchTimeout = setTimeout(loadAllBookings, 400);
+        });
+
+        async function loadUsers() {
+            const res = await authFetch(`${API}/auth/users`);
+            if (!res) return;
+            const data = await res.json();
+            document.querySelector('#users-table tbody').innerHTML = data.map(u => `<tr>
+                <td>${u.name}</td><td>${u.email}</td>
+                <td><span class="badge ${u.role === 'admin' ? 'badge-warning' : 'badge-success'}">${u.role}</span></td>
+                <td>${new Date(u.createdAt).toLocaleDateString('en-IN')}</td>
+            </tr>`).join('');
+        }
+
+        async function deletePackage(id) {
+            if (!confirm('Delete this package permanently?')) return;
+            const res = await authFetch(`${API}/packages/${id}`, { method: 'DELETE' });
+            if (res && res.ok) { showToast('Package deleted.', 'info'); loadManagePackages(); loadDashboard(); }
+            else showToast('Error deleting package.', 'error');
+        }
+
+        function openEditModal(pkg) {
+            document.getElementById('edit-pkg-id').value = pkg.id;
+            document.getElementById('edit-name').value = pkg.name;
+            document.getElementById('edit-price').value = pkg.price;
+            document.getElementById('edit-pricingInfo').value = pkg.pricingInfo || '';
+            document.getElementById('edit-duration').value = pkg.duration;
+            document.getElementById('edit-places').value = pkg.places;
+            document.getElementById('edit-description').value = pkg.description;
+            document.getElementById('edit-category').value = pkg.category || 'adventure';
+            document.getElementById('edit-modal').classList.add('show');
+        }
+
+        document.getElementById('edit-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('edit-pkg-id').value;
+            const body = { 
+                name: document.getElementById('edit-name').value, 
+                price: document.getElementById('edit-price').value, 
+                pricingInfo: document.getElementById('edit-pricingInfo').value,
+                duration: document.getElementById('edit-duration').value, 
+                places: document.getElementById('edit-places').value, 
+                description: document.getElementById('edit-description').value, 
+                category: document.getElementById('edit-category').value 
+            };
+            const res = await authFetch(`${API}/packages/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            if (res && res.ok) { document.getElementById('edit-modal').classList.remove('show'); showToast('Package updated!', 'success'); loadManagePackages(); }
+            else showToast('Update failed.', 'error');
+        });
+
+        document.getElementById('add-package-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const res = await fetch(`${API}/packages`, { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: formData });
+            if (res.ok) { showToast('Package added!', 'success'); e.target.reset(); loadDashboard(); loadManagePackages(); }
+            else { const err = await res.json(); showToast(err.message || 'Failed.', 'error'); }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDashboard();
+            loadManagePackages();
+            loadAllBookings();
+            loadUsers();
+        });
+    </script>
+</body>
+
+</html>

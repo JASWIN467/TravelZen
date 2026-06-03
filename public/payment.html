@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelZen — Secure Payment</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .payment-wrapper {
+            max-width: 1100px;
+            margin: 2.5rem auto 4rem;
+            padding: 0 1.5rem;
+        }
+
+        .stepper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 3rem;
+            gap: 0;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            border: 2px solid var(--border-color);
+            color: var(--text-secondary);
+            background: var(--surface-color);
+            transition: all 0.4s;
+        }
+
+        .step.done .step-circle {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            color: white;
+        }
+
+        .step.active .step-circle {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            border-color: var(--accent-color);
+            color: white;
+            box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.15);
+        }
+
+        .step span {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .step.done span,
+        .step.active span {
+            color: var(--accent-color);
+        }
+
+        .step-line {
+            flex: 1;
+            height: 2px;
+            background: var(--border-color);
+            max-width: 120px;
+        }
+
+        .step-line.done {
+            background: var(--accent-color);
+        }
+
+        .payment-grid {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 2.5rem;
+            align-items: start;
+        }
+
+        @media(max-width:900px) {
+            .payment-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .payment-summary-sticky {
+                order: -1;
+            }
+        }
+
+        .payment-main {
+            background: var(--surface-color);
+            border-radius: 20px;
+            padding: 2.5rem;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .payment-summary-sticky {
+            background: var(--surface-color);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+            position: sticky;
+            top: 90px;
+        }
+
+        .coupon-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .coupon-row input {
+            flex: 1;
+            padding: 10px 14px;
+            background: var(--primary-color);
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-color);
+            font-family: var(--font-family);
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .coupon-row input:focus {
+            border-color: var(--accent-color);
+        }
+
+        .coupon-row button {
+            padding: 10px 18px;
+            border-radius: 10px;
+            background: var(--accent-light);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: var(--accent-color);
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .coupon-hint {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.2rem;
+        }
+
+        .coupon-hint span {
+            color: var(--accent-color);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .pay-btn {
+            width: 100%;
+            padding: 18px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            margin-top: 1.5rem;
+            box-shadow: 0 6px 24px rgba(34, 197, 94, 0.35);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .pay-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(34, 197, 94, 0.5);
+        }
+
+        .pay-btn:disabled {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 9px 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 13px 0 4px;
+            font-size: 1.12rem;
+            font-weight: 700;
+        }
+
+        .total-row span:last-child {
+            color: var(--accent-color);
+        }
+
+        .security-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 13px 16px;
+            background: rgba(34, 197, 94, 0.06);
+            border-radius: 10px;
+            margin-top: 1.5rem;
+            border: 1px solid rgba(34, 197, 94, 0.15);
+        }
+
+        .security-row i {
+            color: var(--accent-color);
+            font-size: 1.2rem;
+        }
+
+        .security-row p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .rzp-note {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .success-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(10px);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .success-overlay.show {
+            display: flex;
+        }
+
+        .success-box {
+            background: var(--surface-color);
+            border-radius: 24px;
+            padding: 3rem;
+            text-align: center;
+            max-width: 440px;
+            width: 90%;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .success-icon {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+            margin: 0 auto 1.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 8px 30px rgba(34, 197, 94, 0.4)
+            }
+
+            50% {
+                box-shadow: 0 8px 40px rgba(34, 197, 94, 0.7)
+            }
+        }
+
+        .booking-ref-box {
+            background: var(--primary-color);
+            border-radius: 10px;
+            padding: 12px;
+            margin: 1.2rem 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: var(--accent-color);
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <a href="home.html" class="logo">
+            <div class="logo-icon"><svg viewBox="0 0 24 24">
+                    <path d="M2.00032 12.0001L10.9996 13L11.9996 22.0001L21.9996 2.00012L2.00032 12.0001Z" />
+                </svg></div>
+            Travel<span>Zen</span>
+        </a>
+        <div class="nav-links">
+            <a href="home.html">Home</a>
+            <a href="packages.html">Packages</a>
+            <a href="bookings.html">My Trips</a>
+        </div>
+    </nav>
+
+    <div class="payment-wrapper">
+        <!-- Stepper -->
+        <div class="stepper">
+            <div class="step done">
+                <div class="step-circle"><i class="fas fa-check"></i></div><span>Select</span>
+            </div>
+            <div class="step-line done"></div>
+            <div class="step done">
+                <div class="step-circle"><i class="fas fa-check"></i></div><span>Details</span>
+            </div>
+            <div class="step-line done"></div>
+            <div class="step active">
+                <div class="step-circle">3</div><span>Payment</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step">
+                <div class="step-circle">4</div><span>Confirmation</span>
+            </div>
+        </div>
+
+        <div class="payment-grid">
+            <!-- Left Panel -->
+            <div class="payment-main">
+                <h2 style="margin-bottom:0.3rem;font-size:1.7rem">Secure Payment</h2>
+                <p style="color:var(--text-secondary);margin-bottom:2rem;font-size:0.88rem"><i class="fas fa-lock"
+                        style="color:var(--accent-color)"></i> 256-bit SSL encrypted &bull; Powered by Razorpay</p>
+
+                <!-- Coupon Code -->
+                <div>
+                    <label
+                        style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:8px"><i
+                            class="fas fa-tag" style="color:var(--accent-color)"></i> Apply Coupon</label>
+                    <div class="coupon-row">
+                        <input type="text" id="coupon-input" placeholder="Enter coupon code"
+                            style="text-transform:uppercase">
+                        <button onclick="applyCoupon()">Apply</button>
+                    </div>
+                    <p class="coupon-hint">Try: <span
+                            onclick="document.getElementById('coupon-input').value='TRAVEL10'">TRAVEL10</span> (10% off)
+                        | <span onclick="document.getElementById('coupon-input').value='ZEN20'">ZEN20</span> (20% off)
+                    </p>
+                </div>
+
+                <div class="security-row">
+                    <i class="fas fa-shield-alt"></i>
+                    <p><strong>Your payment is 100% secure.</strong> We never store card details. All payments are
+                        processed by Razorpay.</p>
+                </div>
+
+                <button class="pay-btn" id="pay-btn" onclick="handlePayment()">
+                    <i class="fas fa-lock"></i> Pay <span id="pay-amount">₹0</span> Securely
+                </button>
+                <p class="rzp-note"><i class="fas fa-info-circle" style="margin-right:4px"></i>Clicking Pay will open
+                    the Razorpay secure checkout window.</p>
+                <div style="display:flex;gap:14px;justify-content:center;margin-top:1.2rem;opacity:0.5">
+                    <i class="fab fa-cc-visa" style="font-size:1.8rem"></i>
+                    <i class="fab fa-cc-mastercard" style="font-size:1.8rem"></i>
+                    <i class="fab fa-cc-amex" style="font-size:1.8rem"></i>
+                    <i class="fas fa-university" style="font-size:1.8rem"></i>
+                    <i class="fas fa-mobile-alt" style="font-size:1.8rem"></i>
+                </div>
+            </div>
+
+            <!-- Right Summary -->
+            <div class="payment-summary-sticky">
+                <h3
+                    style="margin-bottom:1.2rem;font-size:1.05rem;border-bottom:1px solid var(--border-color);padding-bottom:1rem">
+                    <i class="fas fa-receipt" style="color:var(--accent-color);margin-right:8px"></i>Order Summary
+                </h3>
+                <div id="payment-summary-content">
+                    <p style="text-align:center;color:var(--text-secondary)">Loading...</p>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:1.5rem">
+                    <span
+                        style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--text-secondary);background:var(--primary-color);padding:5px 12px;border-radius:20px"><i
+                            class="fas fa-undo" style="color:var(--accent-color)"></i>Free Cancellation</span>
+                    <span
+                        style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--text-secondary);background:var(--primary-color);padding:5px 12px;border-radius:20px"><i
+                            class="fas fa-headset" style="color:var(--accent-color)"></i>24/7 Support</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="success-overlay" id="success-overlay">
+        <div class="success-box">
+            <div class="success-icon"><i class="fas fa-check"></i></div>
+            <h2>Booking Confirmed! 🎉</h2>
+            <p>Your payment was processed successfully.</p>
+            <p style="font-size:0.82rem;margin-top:4px">Booking Reference</p>
+            <div class="booking-ref-box" id="booking-ref">TZ-XXXXXX</div>
+            <p style="font-size:0.85rem">Confirmation sent to <strong id="confirm-email">your email</strong></p>
+            <div style="display:flex;gap:12px;justify-content:center;margin-top:1.5rem">
+                <a href="bookings.html" class="btn">View My Trips</a>
+                <a href="packages.html" class="btn-outline">Browse More</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        const API = API_URL;
+        const params = new URLSearchParams(window.location.search);
+        const packageId = params.get('packageId');
+        let pendingBooking = null;
+        let totalAmount = parseInt(params.get('total')) || 0;
+        let appliedCoupon = '';
+
+        document.getElementById('pay-amount').textContent = '₹' + totalAmount.toLocaleString();
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const stored = sessionStorage.getItem('pendingBooking');
+            if (stored) {
+                pendingBooking = JSON.parse(stored);
+                document.getElementById('confirm-email').textContent = pendingBooking.email || 'your email';
+            }
+            if (packageId) await loadPaymentSummary(packageId);
+        });
+
+        async function loadPaymentSummary(pkgId) {
+            try {
+                const res = await fetch(`${API}/packages/${pkgId}`);
+                const pkg = await res.json();
+                const travelers = pendingBooking ? (parseInt(pendingBooking.travelers) || 1) : 1;
+                const base = pkg.price * travelers;
+                const tax = 4000;
+                totalAmount = base + tax;
+                document.getElementById('pay-amount').textContent = '₹' + totalAmount.toLocaleString();
+                document.getElementById('payment-summary-content').innerHTML = `
+                    <img src="${pkg.image}" alt="${pkg.name}" style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:1rem">
+                    <h4 style="font-size:1.05rem;margin-bottom:4px">${pkg.name}</h4>
+                    <p style="color:var(--text-secondary);font-size:0.85rem;margin-bottom:1.2rem"><i class="fas fa-map-marker-alt" style="color:var(--accent-color)"></i> ${pkg.places}</p>
+                    <div id="price-breakdown">
+                        <div class="price-row"><span>Base × ${travelers}</span><span>₹${base.toLocaleString()}</span></div>
+                        <div class="price-row"><span>${pkg.duration}</span><span>Duration</span></div>
+                        <div class="price-row"><span>Taxes & Fees</span><span>₹${tax.toLocaleString()}</span></div>
+                        <div class="total-row"><span>Total</span><span>₹${totalAmount.toLocaleString()}</span></div>
+                    </div>`;
+            } catch { document.getElementById('payment-summary-content').innerHTML = '<p style="color:var(--text-secondary)">Could not load summary.</p>'; }
+        }
+
+        function applyCoupon() {
+            const code = document.getElementById('coupon-input').value.trim().toUpperCase();
+            if (!code) return showToast('Enter a coupon code.', 'error');
+            const discounts = { TRAVEL10: 0.1, ZEN20: 0.2 };
+            if (discounts[code]) {
+                const discount = Math.round(totalAmount * discounts[code]);
+                appliedCoupon = code;
+                totalAmount = totalAmount - discount;
+                document.getElementById('pay-amount').textContent = '₹' + totalAmount.toLocaleString();
+                showToast(`Coupon applied! You saved ₹${discount.toLocaleString()} 🎉`, 'success');
+            } else {
+                showToast('Invalid coupon code.', 'error');
+            }
+        }
+
+        async function handlePayment() {
+            if (!isLoggedIn()) { showToast('Please login to proceed.', 'error'); setTimeout(() => window.location.href = 'login.html', 1200); return; }
+            const btn = document.getElementById('pay-btn');
+            btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating order...';
+            try {
+                const res = await authFetch(`${API}/payment/create-order`, {
+                    method: 'POST',
+                    body: JSON.stringify({ packageId, travelers: pendingBooking?.travelers || 1, couponApplied: appliedCoupon })
+                });
+                if (!res) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-lock"></i> Pay ₹' + totalAmount.toLocaleString() + ' Securely'; return; }
+                const order = await res.json();
+
+                if (order.demo) {
+                    // Razorpay keys not configured — process as simulation
+                    await handleDemoPayment(order);
+                    return;
+                }
+
+                const options = {
+                    key: order.keyId,
+                    amount: order.amount * 100,
+                    currency: 'INR',
+                    name: 'TravelZen',
+                    description: order.packageName,
+                    order_id: order.orderId,
+                    prefill: { name: order.userName, email: order.userEmail },
+                    theme: { color: '#22c55e' },
+                    handler: async function (response) {
+                        const verRes = await authFetch(`${API}/payment/verify`, {
+                            method: 'POST',
+                            body: JSON.stringify({
+                                razorpay_order_id: response.razorpay_order_id,
+                                razorpay_payment_id: response.razorpay_payment_id,
+                                razorpay_signature: response.razorpay_signature,
+                                bookingData: { ...pendingBooking, packageId, totalPrice: totalAmount, couponApplied: appliedCoupon }
+                            })
+                        });
+                        if (verRes && verRes.ok) {
+                            const data = await verRes.json();
+                            sessionStorage.removeItem('pendingBooking');
+                            document.getElementById('booking-ref').textContent = data.booking?.bookingRef || 'TZ-CONFIRMED';
+                            document.getElementById('success-overlay').classList.add('show');
+                        } else {
+                            showToast('Payment verification failed. Contact support.', 'error');
+                        }
+                    },
+                    modal: { ondismiss: () => { btn.disabled = false; btn.innerHTML = '<i class="fas fa-lock"></i> Pay ₹' + totalAmount.toLocaleString() + ' Securely'; } }
+                };
+                const rzp = new Razorpay(options);
+                rzp.on('payment.failed', () => { showToast('Payment failed. Please try again.', 'error'); btn.disabled = false; btn.innerHTML = '<i class="fas fa-lock"></i> Pay ₹' + totalAmount.toLocaleString() + ' Securely'; });
+                rzp.open();
+            } catch (err) {
+                showToast('Error initiating payment.', 'error');
+                btn.disabled = false; btn.innerHTML = '<i class="fas fa-lock"></i> Pay ₹' + totalAmount.toLocaleString() + ' Securely';
+            }
+        }
+
+        async function handleDemoPayment(order) {
+            const btn = document.getElementById('pay-btn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing payment...';
+            await new Promise(r => setTimeout(r, 1800));
+
+            // Use pendingBooking data, or fallback to logged-in user profile
+            const user = getUser();
+            const bookingName = (pendingBooking && pendingBooking.name) || (user && user.name) || 'Guest';
+            const bookingEmail = (pendingBooking && pendingBooking.email) || (user && user.email) || '';
+            const bookingDate = (pendingBooking && pendingBooking.date) || new Date().toISOString().split('T')[0];
+            const bookingTravelers = (pendingBooking && pendingBooking.travelers) || 1;
+
+            try {
+                const res = await authFetch(`${API}/payment/verify`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        demo: true,
+                        bookingData: {
+                            name: bookingName,
+                            email: bookingEmail,
+                            date: bookingDate,
+                            travelers: bookingTravelers,
+                            packageId,
+                            totalPrice: totalAmount,
+                            packageName: order.packageName,
+                            couponApplied: appliedCoupon
+                        }
+                    })
+                });
+                if (res && res.ok) {
+                    const data = await res.json();
+                    sessionStorage.removeItem('pendingBooking');
+                    document.getElementById('booking-ref').textContent = data.booking?.bookingRef || 'TZ-CONFIRMED';
+                    document.getElementById('success-overlay').classList.add('show');
+                } else {
+                    const errData = res ? await res.json().catch(() => ({})) : {};
+                    showToast(errData.message || 'Booking failed. Please try again.', 'error');
+                    btn.disabled = false; btn.innerHTML = '<i class="fas fa-lock"></i> Pay ₹' + totalAmount.toLocaleString() + ' Securely';
+                }
+            } catch (e) {
+                showToast('Error completing booking. Is the server running?', 'error');
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+
+</html>

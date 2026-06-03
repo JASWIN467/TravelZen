@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelZen — Your Journey Starts Here</title>
+    <meta name="description"
+        content="Discover and book handpicked travel packages across India and the world. Beach, mountains, luxury, adventure — all on TravelZen.">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .testimonial-card {
+            background: var(--surface-color);
+            border-radius: var(--radius);
+            padding: 1.8rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .testimonial-card .stars {
+            color: #f59e0b;
+            margin-bottom: 0.8rem;
+        }
+
+        .testimonial-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.7;
+            margin-bottom: 1rem;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .t-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-color);
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .why-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .why-card {
+            background: var(--surface-color);
+            border-radius: var(--radius);
+            padding: 2rem;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: transform 0.25s;
+        }
+
+        .why-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .why-card i {
+            font-size: 2.2rem;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .why-card h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .why-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <a href="home.html" class="logo">
+            <div class="logo-icon"><svg viewBox="0 0 24 24">
+                    <path d="M2.00032 12.0001L10.9996 13L11.9996 22.0001L21.9996 2.00012L2.00032 12.0001Z" />
+                </svg></div>
+            Travel<span>Zen</span>
+        </a>
+        <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+        <div class="nav-links">
+            <a href="home.html" class="active">Home</a>
+            <a href="packages.html">Packages</a>
+            <a href="destinations.html">Destinations</a>
+            <a href="bookings.html">My Trips</a>
+            <a href="contact.html">Contact</a>
+            <a href="about.html">About</a>
+            <a href="profile.html" id="nav-user" class="nav-user" style="display:none"></a>
+            <a href="#" id="nav-logout" style="display:none" class="nav-logout">Logout</a>
+            <a href="login.html" id="nav-login" class="btn-login">Sign In</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero">
+        <div class="hero-content">
+            <h1>Explore the World<br>with <span>TravelZen</span></h1>
+            <p>Handpicked packages to your dream destinations — beaches, mountains, culture, luxury.</p>
+            <div class="hero-search">
+                <input type="text" id="hero-search" placeholder="Search destinations (e.g. Goa, Paris, Japan...)">
+                <button class="btn" onclick="doHeroSearch()"><i class="fas fa-search"></i> Search</button>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <div class="num">10+</div>
+                    <div class="lbl">Packages</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="num">50+</div>
+                    <div class="lbl">Destinations</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="num">1000+</div>
+                    <div class="lbl">Happy Travelers</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="num">24/7</div>
+                    <div class="lbl">Support</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Featured Packages -->
+    <section id="featured">
+        <h2 class="section-title">Featured Packages</h2>
+        <div class="packages-grid" id="featured-packages"></div>
+        <div style="text-align:center;margin-top:2.5rem">
+            <a href="packages.html" class="btn"><i class="fas fa-globe"></i> View All Packages</a>
+        </div>
+    </section>
+
+    <!-- Why TravelZen -->
+    <section style="background:rgba(30,41,59,0.5);padding:5rem 2rem;max-width:100%;margin:0">
+        <div style="max-width:1200px;margin:0 auto">
+            <h2 class="section-title">Why Choose TravelZen?</h2>
+            <div class="why-grid">
+                <div class="why-card"><i class="fas fa-lock"></i>
+                    <h4>Secure Payments</h4>
+                    <p>256-bit SSL encryption on all transactions. Your data is always protected.</p>
+                </div>
+                <div class="why-card"><i class="fas fa-headset"></i>
+                    <h4>24/7 Support</h4>
+                    <p>Our team is available around the clock to assist you with any trip issues.</p>
+                </div>
+                <div class="why-card"><i class="fas fa-tags"></i>
+                    <h4>Best Price Guarantee</h4>
+                    <p>We match or beat any price. Get the best deal every time, guaranteed.</p>
+                </div>
+                <div class="why-card"><i class="fas fa-undo"></i>
+                    <h4>Free Cancellation</h4>
+                    <p>Plans change. Cancel up to 24 hours before travel for a full refund.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="testimonials">
+        <h2 class="section-title">What Our Travelers Say</h2>
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <div class="stars">★★★★★</div>
+                <p>"The Kerala backwaters package was absolutely magical. TravelZen handled every detail perfectly!"</p>
+                <div class="testimonial-author">
+                    <div class="t-avatar">P</div>
+                    <div>
+                        <div style="font-weight:700;font-size:0.9rem">Priya Nair</div>
+                        <div style="color:var(--text-secondary);font-size:0.8rem">Kerala Backwaters</div>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="stars">★★★★★</div>
+                <p>"Booked the Goa package last minute and everything was seamless. The support team was outstanding!"
+                </p>
+                <div class="testimonial-author">
+                    <div class="t-avatar">A</div>
+                    <div>
+                        <div style="font-weight:700;font-size:0.9rem">Aarav Sharma</div>
+                        <div style="color:var(--text-secondary);font-size:0.8rem">Goa Beach Party</div>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="stars">★★★★☆</div>
+                <p>"Japan was a dream trip. The Kyoto itinerary was perfectly curated. Highly recommend TravelZen!"</p>
+                <div class="testimonial-author">
+                    <div class="t-avatar">K</div>
+                    <div>
+                        <div style="font-weight:700;font-size:0.9rem">Karan Joshi</div>
+                        <div style="color:var(--text-secondary);font-size:0.8rem">Kyoto Cultural Tour</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-main">
+            <div class="footer-brand">
+                <a href="home.html" class="logo" style="font-size:1.3rem">
+                    <div class="logo-icon"><svg viewBox="0 0 24 24">
+                            <path d="M2.00032 12.0001L10.9996 13L11.9996 22.0001L21.9996 2.00012L2.00032 12.0001Z" />
+                        </svg></div>Travel<span>Zen</span>
+                </a>
+                <p>Your journey, perfectly planned. Book the trip of a lifetime with TravelZen.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4><a href="packages.html">Packages</a><a href="destinations.html">Destinations</a><a
+                    href="bookings.html">My Trips</a><a href="about.html">About Us</a>
+            </div>
+            <div class="footer-col">
+                <h4>Support</h4><a href="#">Help Center</a><a href="#">Cancellation Policy</a><a href="#">Privacy
+                    Policy</a><a href="#">Terms of Service</a>
+            </div>
+        </div>
+        <div class="footer-bottom">© 2026 TravelZen. All rights reserved.</div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        function doHeroSearch() {
+            const q = document.getElementById('hero-search').value.trim();
+            if (q) window.location.href = `packages.html?search=${encodeURIComponent(q)}`;
+            else window.location.href = 'packages.html';
+        }
+        document.getElementById('hero-search').addEventListener('keydown', e => { if (e.key === 'Enter') doHeroSearch(); });
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadWishlist();
+            const res = await fetch(window.location.origin + '/api/packages');
+            const data = await res.json();
+            document.getElementById('featured-packages').innerHTML = data.slice(0, 3).map(renderPackageCard).join('');
+        });
+    </script>
+</body>
+
+</html>

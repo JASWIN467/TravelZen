@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelZen — Package Details</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <nav>
+        <a href="home.html" class="logo">
+            <div class="logo-icon"><svg viewBox="0 0 24 24">
+                    <path d="M2.00032 12.0001L10.9996 13L11.9996 22.0001L21.9996 2.00012L2.00032 12.0001Z" />
+                </svg></div>
+            Travel<span>Zen</span>
+        </a>
+        <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+        <div class="nav-links">
+            <a href="home.html">Home</a>
+            <a href="packages.html" class="active">Packages</a>
+            <a href="destinations.html">Destinations</a>
+            <a href="bookings.html">My Trips</a>
+            <a href="dashboard.html" id="nav-user" class="nav-user" style="display:none"></a>
+            <a href="#" id="nav-logout" style="display:none" class="nav-logout">Logout</a>
+            <a href="login.html" id="nav-login" class="btn-login">Sign In</a>
+        </div>
+    </nav>
+
+    <div style="max-width:1100px;margin:2.5rem auto 5rem;padding:0 1.5rem">
+        <a href="packages.html"
+            style="display:inline-flex;align-items:center;gap:8px;color:var(--text-secondary);margin-bottom:1.5rem;font-size:0.9rem">
+            <i class="fas fa-arrow-left"></i> Back to Packages
+        </a>
+        <div id="details-container">
+            <div style="text-align:center;padding:5rem"><i class="fas fa-spinner fa-spin"
+                    style="font-size:2rem;color:var(--accent-color)"></i></div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-bottom">© 2026 TravelZen. All rights reserved.</div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const id = new URLSearchParams(window.location.search).get('id');
+            if (!id) { document.getElementById('details-container').innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><h3>Invalid package</h3><a href="packages.html" class="btn">Back</a></div>'; return; }
+            loadPackageDetails(id);
+        });
+    </script>
+</body>
+
+</html>

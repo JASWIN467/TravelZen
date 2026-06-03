@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelZen — Travel Packages</title>
+    <meta name="description"
+        content="Browse all TravelZen travel packages. Filter by price, category, or search by destination.">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <nav>
+        <a href="home.html" class="logo">
+            <div class="logo-icon"><svg viewBox="0 0 24 24">
+                    <path d="M2.00032 12.0001L10.9996 13L11.9996 22.0001L21.9996 2.00012L2.00032 12.0001Z" />
+                </svg></div>
+            Travel<span>Zen</span>
+        </a>
+        <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+        <div class="nav-links">
+            <a href="home.html">Home</a>
+            <a href="packages.html" class="active">Packages</a>
+            <a href="destinations.html">Destinations</a>
+            <a href="bookings.html">My Trips</a>
+            <a href="contact.html">Contact</a>
+            <a href="about.html">About</a>
+            <a href="profile.html" id="nav-user" class="nav-user" style="display:none"></a>
+            <a href="#" id="nav-logout" style="display:none" class="nav-logout">Logout</a>
+            <a href="login.html" id="nav-login" class="btn-login">Sign In</a>
+        </div>
+    </nav>
+
+    <div style="max-width:1200px;margin:2rem auto;padding:0 1.5rem">
+        <div class="featured-banner">
+            <div class="featured-content">
+                <span class="featured-tag">🔥 Limited Time</span>
+                <h2 style="font-size:2rem;font-weight:800;margin-bottom:0.8rem">Summer Escape: Maldives</h2>
+                <p style="color:#cbd5e1;margin-bottom:1.5rem">5 nights in an overwater bungalow with all-inclusive
+                    dining.</p>
+                <a href="#"
+                    onclick="document.getElementById('pkg-search').value='Maldives'; document.getElementById('pkg-search').dispatchEvent(new Event('input'))"
+                    class="btn"><i class="fas fa-eye"></i> View Deal</a>
+            </div>
+            <div class="featured-image"></div>
+        </div>
+    </div>
+
+    <section style="padding-top:0">
+        <h2 class="section-title">All Travel Packages</h2>
+
+        <div class="search-bar-wrap">
+            <i class="fas fa-search"></i>
+            <input type="text" id="pkg-search" class="search-input" placeholder="Search packages by name, place...">
+        </div>
+
+        <!-- Price filters -->
+        <div class="filter-container" style="margin-top:0">
+            <div class="filter-pill active" onclick="filterPackages('all', this)">💸 All Prices</div>
+            <div class="filter-pill" onclick="filterPackages('low', this)">Under ₹80,000</div>
+            <div class="filter-pill" onclick="filterPackages('med', this)">₹80k – ₹1.5L</div>
+            <div class="filter-pill" onclick="filterPackages('high', this)">Above ₹1.5L</div>
+        </div>
+
+        <!-- Category filters -->
+        <div class="filter-container" style="margin-top:-1rem">
+            <div class="filter-pill cat-pill active" onclick="filterByCategory('all', this)">🌍 All Types</div>
+            <div class="filter-pill cat-pill" onclick="filterByCategory('beach', this)">🏖️ Beach</div>
+            <div class="filter-pill cat-pill" onclick="filterByCategory('mountain', this)">⛰️ Mountain</div>
+            <div class="filter-pill cat-pill" onclick="filterByCategory('city', this)">🏙️ City</div>
+            <div class="filter-pill cat-pill" onclick="filterByCategory('cultural', this)">🏛️ Cultural</div>
+            <div class="filter-pill cat-pill" onclick="filterByCategory('luxury', this)">💎 Luxury</div>
+            <div class="filter-pill cat-pill" onclick="filterByCategory('adventure', this)">🧗 Adventure</div>
+        </div>
+
+        <div class="packages-grid" id="all-packages"></div>
+    </section>
+
+    <footer>
+        <div class="footer-bottom">© 2026 TravelZen. All rights reserved.</div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Pre-fill search from URL param (from hero search)
+            const params = new URLSearchParams(window.location.search);
+            const q = params.get('search');
+            if (q) document.getElementById('pkg-search').value = q;
+
+            await loadPackages('all-packages');
+            setupPackageSearch('pkg-search', 'all-packages');
+
+            if (q && allPackagesData.length > 0) {
+                const filtered = allPackagesData.filter(p =>
+                    p.name.toLowerCase().includes(q.toLowerCase()) ||
+                    p.places.toLowerCase().includes(q.toLowerCase())
+                );
+                renderPackages(filtered, 'all-packages');
+            }
+        });
+    </script>
+</body>
+
+</html>

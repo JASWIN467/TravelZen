@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelZen Logo Concepts</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #0f172a;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            gap: 50px;
+        }
+
+        h1 {
+            color: #94a3b8;
+            font-weight: 300;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1rem;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            border: 1px dashed #334155;
+            border-radius: 10px;
+        }
+
+        /* Logo 1: The Paper Plane Leaf */
+        .logo-1 .icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-1 .icon i {
+            font-size: 24px;
+            color: white;
+            transform: rotate(-45deg);
+        }
+
+        /* SVG Plane */
+        .plane-svg {
+            width: 28px;
+            height: 28px;
+            fill: white;
+            transform: translate(-2px, 2px);
+        }
+
+        .logo-text {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            color: white;
+        }
+
+        .logo-text span {
+            color: #22c55e;
+        }
+
+        /* Logo 2: Minimalist Text with Dot */
+        .logo-2 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-2 .dot {
+            height: 12px;
+            width: 12px;
+            background-color: #22c55e;
+            border-radius: 50%;
+            display: inline-block;
+            margin-left: 5px;
+            box-shadow: 0 0 10px #22c55e;
+        }
+
+        /* Logo 3: Zen Circle */
+        .logo-3 .icon {
+            width: 60px;
+            height: 60px;
+            border: 3px solid #22c55e;
+            border-radius: 50%;
+            border-top-color: transparent;
+            transform: rotate(-45deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .logo-3 .icon::after {
+            content: '✈';
+            position: absolute;
+            font-size: 24px;
+            transform: rotate(45deg);
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div>
+        <h1 style="text-align: center;">Concept 1: The Modern App Icon</h1>
+        <div class="logo-container logo-1">
+            <div class="icon">
+                <svg class="plane-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M2.00032 12.0001L10.9996 13L11.9996 22.0001L21.9996 2.00012L2.00032 12.0001Z" />
+                </svg>
+            </div>
+            <div class="logo-text">Travel<span>Zen</span></div>
+        </div>
+    </div>
+
+    <div>
+        <h1 style="text-align: center;">Concept 2: Minimalist Typographic</h1>
+        <div class="logo-container">
+            <div class="logo-2">TravelZen<span class="dot"></span></div>
+        </div>
+    </div>
+
+    <div>
+        <h1 style="text-align: center;">Concept 3: The Zen Circle</h1>
+        <div class="logo-container logo-3">
+            <div class="icon"></div>
+            <div class="logo-text">TravelZen</div>
+        </div>
+    </div>
+
+</body>
+
+</html>

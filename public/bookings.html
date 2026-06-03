@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelZen — My Bookings</title>
+    <meta name="description" content="View and manage all your TravelZen trip bookings.">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .bookings-hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            padding: 3.5rem 2rem 2.5rem;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .bookings-hero h1 {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .bookings-hero p {
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+
+        .bookings-wrapper {
+            max-width: 900px;
+            margin: 2.5rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 14px 20px;
+            flex: 1;
+            min-width: 130px;
+        }
+
+        .stat-pill .stat-val {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+
+        .stat-pill .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .booking-card {
+            background: var(--surface-color);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+
+        .booking-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .booking-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.2rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(0, 0, 0, 0.12);
+        }
+
+        .booking-pkg-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .booking-ref-id {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 3px;
+            font-family: monospace;
+        }
+
+        .booking-card-body {
+            padding: 1.2rem 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .b-detail-label {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 3px;
+        }
+
+        .b-detail-value {
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+
+        .booking-card-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .booking-total {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+
+        .cancel-btn {
+            padding: 7px 18px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            background: transparent;
+            border: 1.5px solid rgba(239, 68, 68, 0.4);
+            color: #ef4444;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .cancel-btn:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <a href="home.html" class="logo">
+            <div class="logo-icon"><svg viewBox="0 0 24 24">
+                    <path d="M2.00032 12.0001L10.9996 13L11.9996 22.0001L21.9996 2.00012L2.00032 12.0001Z" />
+                </svg></div>
+            Travel<span>Zen</span>
+        </a>
+        <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+        <div class="nav-links">
+            <a href="home.html">Home</a>
+            <a href="packages.html">Packages</a>
+            <a href="destinations.html">Destinations</a>
+            <a href="bookings.html" class="active">My Trips</a>
+            <a href="contact.html">Contact</a>
+            <a href="about.html">About</a>
+            <a href="profile.html" id="nav-user" class="nav-user" style="display:none"></a>
+            <a href="#" id="nav-logout" style="display:none" class="nav-logout">Logout</a>
+            <a href="login.html" id="nav-login" class="btn-login">Sign In</a>
+        </div>
+    </nav>
+
+    <div class="bookings-hero">
+        <h1><i class="fas fa-suitcase-rolling" style="color:var(--accent-color);margin-right:10px"></i>My Trips</h1>
+        <p>All your confirmed and past trips in one place</p>
+    </div>
+
+    <div class="bookings-wrapper" id="bookings-wrapper">
+        <div style="text-align:center;padding:4rem"><i class="fas fa-spinner fa-spin"
+                style="font-size:2rem;color:var(--accent-color)"></i></div>
+    </div>
+
+    <footer>
+        <div class="footer-bottom">© 2026 TravelZen. All rights reserved.</div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        const API = API_URL;
+
+        async function loadMyBookings() {
+            const wrapper = document.getElementById('bookings-wrapper');
+            const token = getToken();
+            if (!token) {
+                wrapper.innerHTML = `<div class="empty-state">
+                    <i class="fas fa-user-lock"></i>
+                    <h3>Sign in to see your bookings</h3>
+                    <p>You need to be logged in to view your trip history.</p>
+                    <a href="login.html" class="btn" style="margin-top:0.5rem">Sign In</a>
+                </div>`;
+                return;
+            }
+            try {
+                const res = await authFetch(`${API}/bookings/my`);
+                if (!res) return;
+                const bookings = await res.json();
+                if (bookings.length === 0) {
+                    wrapper.innerHTML = `<div class="empty-state">
+                        <i class="fas fa-map-marked-alt"></i>
+                        <h3>No trips booked yet</h3>
+                        <p>Explore our packages and book your first adventure!</p>
+                        <a href="packages.html" class="btn">Browse Packages</a>
+                    </div>`;
+                    return;
+                }
+                const confirmed = bookings.filter(b => b.status === 'Confirmed').length;
+                const totalSpent = bookings.filter(b => b.status === 'Confirmed').reduce((s, b) => s + (b.totalPrice || 0), 0);
+                let html = `<div class="stats-bar">
+                    <div class="stat-pill"><div class="stat-val">${bookings.length}</div><div class="stat-label">Total Trips</div></div>
+                    <div class="stat-pill"><div class="stat-val">${confirmed}</div><div class="stat-label">Confirmed</div></div>
+                    <div class="stat-pill"><div class="stat-val">₹${totalSpent.toLocaleString()}</div><div class="stat-label">Total Spent</div></div>
+                </div>`;
+                bookings.forEach(b => {
+                    const cancelled = b.status === 'Cancelled';
+                    const tDate = b.date ? new Date(b.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not set';
+                    const bDate = new Date(b.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+                    html += `<div class="booking-card">
+                        <div class="booking-card-header">
+                            <div>
+                                <div class="booking-pkg-name"><i class="fas fa-plane-departure" style="color:var(--accent-color);margin-right:8px"></i>${b.packageName}</div>
+                                <div class="booking-ref-id">Ref: ${b.bookingRef || b.id?.slice(-8).toUpperCase()}</div>
+                            </div>
+                            <span class="badge ${cancelled ? 'badge-danger' : 'badge-success'}">${b.status}</span>
+                        </div>
+                        <div class="booking-card-body">
+                            <div><div class="b-detail-label"><i class="fas fa-user" style="margin-right:4px"></i>Traveler</div><div class="b-detail-value">${b.name}</div></div>
+                            <div><div class="b-detail-label"><i class="fas fa-calendar-alt" style="margin-right:4px"></i>Travel Date</div><div class="b-detail-value">${tDate}</div></div>
+                            <div><div class="b-detail-label"><i class="fas fa-users" style="margin-right:4px"></i>Travelers</div><div class="b-detail-value">${b.travelers} person${b.travelers > 1 ? 's' : ''}</div></div>
+                            <div><div class="b-detail-label"><i class="fas fa-clock" style="margin-right:4px"></i>Booked On</div><div class="b-detail-value">${bDate}</div></div>
+                        </div>
+                        <div class="booking-card-footer">
+                            <div class="booking-total"><i class="fas fa-rupee-sign" style="font-size:0.9rem"></i>${b.totalPrice ? b.totalPrice.toLocaleString() : '—'}</div>
+                            ${!cancelled
+                            ? `<button class="cancel-btn" onclick="cancelBooking('${b.id}', this)"><i class="fas fa-times-circle" style="margin-right:5px"></i>Cancel Trip</button>`
+                            : `<span style="font-size:0.8rem;color:var(--text-secondary)">Trip cancelled</span>`}
+                        </div>
+                    </div>`;
+                });
+                wrapper.innerHTML = html;
+            } catch (err) {
+                wrapper.innerHTML = `<p style="text-align:center;color:#ef4444">Error loading bookings. Is the server running?</p>`;
+            }
+        }
+
+        async function cancelBooking(id, btn) {
+            if (!confirm('Cancel this trip? This action cannot be undone.')) return;
+            btn.disabled = true; btn.textContent = 'Cancelling...';
+            try {
+                const res = await authFetch(`${API}/bookings/${id}/cancel`, { method: 'PATCH' });
+                if (res && res.ok) { showToast('Booking cancelled successfully.', 'info'); loadMyBookings(); }
+                else { showToast('Could not cancel booking.', 'error'); btn.disabled = false; btn.innerHTML = '<i class="fas fa-times-circle" style="margin-right:5px"></i>Cancel Trip'; }
+            } catch { showToast('Error cancelling booking.', 'error'); btn.disabled = false; }
+        }
+
+        loadMyBookings();
+    </script>
+</body>
+
+</html>

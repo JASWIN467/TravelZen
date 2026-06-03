@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelZen — My Profile</title>
+    <meta name="description" content="View and manage your TravelZen profile, wishlist, and account settings.">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .profile-hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-bottom: 1px solid var(--border-color);
+            padding: 3rem 2rem 0;
+        }
+
+        .profile-hero-inner {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: flex-end;
+            gap: 2rem;
+            padding-bottom: 2rem;
+        }
+
+        @media(max-width:600px) {
+            .profile-header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+        }
+
+        .avatar-wrap {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .avatar-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: white;
+            border: 4px solid var(--surface-color);
+            box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.3);
+        }
+
+        .avatar-status {
+            width: 20px;
+            height: 20px;
+            background: #22c55e;
+            border-radius: 50%;
+            border: 3px solid var(--surface-color);
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+        }
+
+        .profile-info h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .profile-info .email {
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        .profile-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(34, 197, 94, 0.12);
+            border: 1px solid rgba(34, 197, 94, 0.25);
+            color: #22c55e;
+            padding: 3px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        .profile-tabs {
+            display: flex;
+            gap: 0;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .profile-tab {
+            padding: 14px 24px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: #94a3b8;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            background: none;
+            border-top: none;
+            border-left: none;
+            border-right: none;
+        }
+
+        .profile-tab.active {
+            color: #22c55e;
+            border-bottom-color: #22c55e;
+        }
+
+        .profile-tab:hover {
+            color: var(--text-color);
+        }
+
+        /* Profile Body */
+        .profile-body {
+            max-width: 1000px;
+            margin: 2.5rem auto;
+            padding: 0 2rem;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Stats Row */
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .p-stat {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.4rem;
+            text-align: center;
+        }
+
+        .p-stat .p-stat-val {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #22c55e;
+        }
+
+        .p-stat .p-stat-lbl {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        /* Edit Form */
+        .edit-box {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 600px;
+        }
+
+        .edit-box h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white;
+            padding: 12px 32px;
+            border-radius: 50px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.25);
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.4);
+        }
+
+        /* Wishlist */
+        .wishlist-empty {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #94a3b8;
+        }
+
+        .wishlist-empty i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.4;
+        }
+
+        .wishlist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Security section */
+        .security-box {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 600px;
+        }
+
+        .security-box h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .danger-zone {
+            margin-top: 2rem;
+            background: rgba(239, 68, 68, 0.05);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .danger-zone h4 {
+            color: #ef4444;
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .danger-zone p {
+            font-size: 0.82rem;
+            color: #94a3b8;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <a href="home.html" class="logo">
+            <div class="logo-icon"><svg viewBox="0 0 24 24">
+                    <path d="M2.00032 12.0001L10.9996 13L11.9996 22.0001L21.9996 2.00012L2.00032 12.0001Z" />
+                </svg></div>
+            Travel<span>Zen</span>
+        </a>
+        <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+        <div class="nav-links">
+            <a href="home.html">Home</a>
+            <a href="packages.html">Packages</a>
+            <a href="destinations.html">Destinations</a>
+            <a href="bookings.html">My Trips</a>
+            <a href="contact.html">Contact</a>
+            <a href="about.html">About</a>
+            <a href="profile.html" id="nav-user" class="nav-user" style="display:none"></a>
+            <a href="#" id="nav-logout" style="display:none" class="nav-logout">Logout</a>
+            <a href="login.html" id="nav-login" class="btn-login">Sign In</a>
+        </div>
+    </nav>
+
+    <!-- Profile Hero -->
+    <div class="profile-hero">
+        <div class="profile-hero-inner">
+            <div class="profile-header">
+                <div class="avatar-wrap">
+                    <div class="avatar-circle" id="avatar-initial">?</div>
+                    <div class="avatar-status"></div>
+                </div>
+                <div class="profile-info">
+                    <h1 id="profile-name">Loading...</h1>
+                    <div class="email" id="profile-email"></div>
+                    <div class="profile-badge" id="profile-role-badge"><i class="fas fa-user-check"></i> Member</div>
+                </div>
+            </div>
+            <div class="profile-tabs">
+                <button class="profile-tab active" onclick="showTab('overview', this)"><i class="fas fa-th-large"
+                        style="margin-right:6px"></i>Overview</button>
+                <button class="profile-tab" onclick="showTab('wishlist', this)"><i class="fas fa-heart"
+                        style="margin-right:6px"></i>Wishlist</button>
+                <button class="profile-tab" onclick="showTab('settings', this)"><i class="fas fa-cog"
+                        style="margin-right:6px"></i>Settings</button>
+                <button class="profile-tab" onclick="showTab('security', this)"><i class="fas fa-shield-alt"
+                        style="margin-right:6px"></i>Security</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Body -->
+    <div class="profile-body">
+
+        <!-- OVERVIEW -->
+        <div id="tab-overview" class="tab-content active">
+            <div class="profile-stats" id="profile-stats">
+                <div class="p-stat">
+                    <div class="p-stat-val" id="stat-trips">—</div>
+                    <div class="p-stat-lbl">Total Trips</div>
+                </div>
+                <div class="p-stat">
+                    <div class="p-stat-val" id="stat-confirmed">—</div>
+                    <div class="p-stat-lbl">Confirmed</div>
+                </div>
+                <div class="p-stat">
+                    <div class="p-stat-val" id="stat-spent">—</div>
+                    <div class="p-stat-lbl">Total Spent</div>
+                </div>
+                <div class="p-stat">
+                    <div class="p-stat-val" id="stat-wishlist">—</div>
+                    <div class="p-stat-lbl">Wishlist</div>
+                </div>
+            </div>
+            <div style="display:flex;gap:1rem;flex-wrap:wrap">
+                <a href="packages.html" class="btn"><i class="fas fa-compass"></i> Explore Packages</a>
+                <a href="bookings.html" class="btn-outline"><i class="fas fa-suitcase-rolling"></i> View My Trips</a>
+            </div>
+        </div>
+
+        <!-- WISHLIST -->
+        <div id="tab-wishlist" class="tab-content">
+            <div class="wishlist-grid" id="wishlist-grid">
+                <div class="wishlist-empty">
+                    <i class="fas fa-heart"></i>
+                    <p style="font-size:1.1rem;font-weight:600;margin-bottom:6px">Your wishlist is empty</p>
+                    <p>Click the ❤️ on any package to save it here.</p>
+                    <a href="packages.html" class="btn" style="margin-top:1rem">Browse Packages</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS -->
+        <div id="tab-settings" class="tab-content">
+            <div class="edit-box">
+                <h3><i class="fas fa-user" style="color:#22c55e;margin-right:8px"></i>Personal Information</h3>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="edit-name" placeholder="Your name">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="edit-email" disabled style="opacity:0.6;cursor:not-allowed">
+                </div>
+                <button class="save-btn" onclick="saveProfile()"><i class="fas fa-save"></i> Save Changes</button>
+            </div>
+        </div>
+
+        <!-- SECURITY -->
+        <div id="tab-security" class="tab-content">
+            <div class="security-box">
+                <h3><i class="fas fa-lock" style="color:#22c55e;margin-right:8px"></i>Change Password</h3>
+                <div class="form-group">
+                    <label>Current Password</label>
+                    <input type="password" id="old-password" placeholder="Enter current password">
+                </div>
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" id="new-password" placeholder="Minimum 6 characters">
+                </div>
+                <div class="form-group">
+                    <label>Confirm New Password</label>
+                    <input type="password" id="confirm-password" placeholder="Repeat new password">
+                </div>
+                <button class="save-btn" onclick="changePassword()"><i class="fas fa-key"></i> Update Password</button>
+
+                <div class="danger-zone">
+                    <h4><i class="fas fa-exclamation-triangle" style="margin-right:6px"></i>Danger Zone</h4>
+                    <p>Once you logout, you'll need to sign in again to access your account.</p>
+                    <button onclick="logout()"
+                        style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#ef4444;padding:9px 22px;border-radius:50px;font-weight:600;font-size:0.85rem;cursor:pointer">
+                        <i class="fas fa-sign-out-alt" style="margin-right:6px"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <div class="footer-main">
+            <div class="footer-brand">
+                <a href="home.html" class="logo" style="font-size:1.3rem">
+                    <div class="logo-icon"><svg viewBox="0 0 24 24">
+                            <path d="M2.00032 12.0001L10.9996 13L11.9996 22.0001L21.9996 2.00012L2.00032 12.0001Z" />
+                        </svg></div>Travel<span>Zen</span>
+                </a>
+                <p>Your journey, perfectly planned.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Navigate</h4>
+                <a href="packages.html">Packages</a><a href="destinations.html">Destinations</a>
+                <a href="bookings.html">My Trips</a><a href="about.html">About Us</a>
+            </div>
+            <div class="footer-col">
+                <h4>Support</h4>
+                <a href="contact.html">Contact Us</a><a href="#">Cancellation Policy</a>
+            </div>
+        </div>
+        <div class="footer-bottom">© 2026 TravelZen. All rights reserved.</div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        const API = API_URL;
+
+        function showTab(name, btn) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.profile-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-' + name).classList.add('active');
+            btn.classList.add('active');
+            if (name === 'wishlist') loadWishlistTab();
+        }
+
+        async function loadProfileData() {
+            if (!isLoggedIn()) { window.location.href = 'login.html'; return; }
+            const user = getUser();
+            // Avatar
+            const initial = user.name ? user.name.charAt(0).toUpperCase() : '?';
+            document.getElementById('avatar-initial').textContent = initial;
+            document.getElementById('profile-name').textContent = user.name || 'Traveler';
+            document.getElementById('profile-email').textContent = user.email || '';
+            document.getElementById('edit-name').value = user.name || '';
+            document.getElementById('edit-email').value = user.email || '';
+            if (user.role === 'admin') {
+                document.getElementById('profile-role-badge').innerHTML = '<i class="fas fa-crown"></i> Admin';
+            }
+            // Load stats
+            try {
+                const res = await authFetch(`${API}/bookings/my`);
+                if (res && res.ok) {
+                    const bookings = await res.json();
+                    const confirmed = bookings.filter(b => b.status === 'Confirmed');
+                    const spent = confirmed.reduce((s, b) => s + (b.totalPrice || 0), 0);
+                    document.getElementById('stat-trips').textContent = bookings.length;
+                    document.getElementById('stat-confirmed').textContent = confirmed.length;
+                    document.getElementById('stat-spent').textContent = '₹' + (spent >= 100000 ? (spent / 100000).toFixed(1) + 'L' : (spent / 1000).toFixed(0) + 'K');
+                }
+            } catch (_) { }
+            // Wishlist count
+            await loadWishlist();
+            document.getElementById('stat-wishlist').textContent = userWishlist.size;
+        }
+
+        async function loadWishlistTab() {
+            const grid = document.getElementById('wishlist-grid');
+            grid.innerHTML = '<div style="text-align:center;padding:2rem"><i class="fas fa-spinner fa-spin" style="font-size:1.5rem;color:#22c55e"></i></div>';
+            try {
+                const res = await authFetch(`${API}/wishlist`);
+                if (!res || !res.ok) throw new Error();
+                const pkgs = await res.json();
+                if (!pkgs.length) {
+                    grid.innerHTML = `<div class="wishlist-empty"><i class="fas fa-heart"></i><p style="font-size:1.1rem;font-weight:600;margin-bottom:6px">Wishlist is empty</p><p>Click ❤️ on any package to save it here.</p><a href="packages.html" class="btn" style="margin-top:1rem">Browse Packages</a></div>`;
+                    return;
+                }
+                grid.innerHTML = pkgs.map(renderPackageCard).join('');
+            } catch (_) {
+                grid.innerHTML = '<p style="color:#94a3b8;text-align:center">Could not load wishlist.</p>';
+            }
+        }
+
+        async function saveProfile() {
+            const name = document.getElementById('edit-name').value.trim();
+            if (!name) return showToast('Name cannot be empty.', 'error');
+            try {
+                const res = await authFetch(`${API}/auth/profile`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ name })
+                });
+                if (res && res.ok) {
+                    const data = await res.json();
+                    // Update local storage
+                    const user = getUser();
+                    user.name = name;
+                    localStorage.setItem('tz_user', JSON.stringify(user));
+                    document.getElementById('profile-name').textContent = name;
+                    document.getElementById('avatar-initial').textContent = name.charAt(0).toUpperCase();
+                    showToast('Profile updated successfully!', 'success');
+                } else {
+                    showToast('Failed to update profile.', 'error');
+                }
+            } catch (_) {
+                // Offline: just update localStorage
+                const user = getUser();
+                user.name = name;
+                localStorage.setItem('tz_user', JSON.stringify(user));
+                document.getElementById('profile-name').textContent = name;
+                showToast('Profile updated!', 'success');
+            }
+        }
+
+        async function changePassword() {
+            const oldPwd = document.getElementById('old-password').value;
+            const newPwd = document.getElementById('new-password').value;
+            const confirmPwd = document.getElementById('confirm-password').value;
+            if (!oldPwd || !newPwd) return showToast('Please fill all password fields.', 'error');
+            if (newPwd !== confirmPwd) return showToast('New passwords do not match.', 'error');
+            if (newPwd.length < 6) return showToast('Password must be at least 6 characters.', 'error');
+            try {
+                const res = await authFetch(`${API}/auth/change-password`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ oldPassword: oldPwd, newPassword: newPwd })
+                });
+                if (res && res.ok) {
+                    showToast('Password updated successfully!', 'success');
+                    document.getElementById('old-password').value = '';
+                    document.getElementById('new-password').value = '';
+                    document.getElementById('confirm-password').value = '';
+                } else {
+                    const err = res ? await res.json().catch(() => ({})) : {};
+                    showToast(err.message || 'Failed to update password.', 'error');
+                }
+            } catch (_) {
+                showToast('Server error. Please try again.', 'error');
+            }
+        }
+
+        loadProfileData();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelZen</title>
+    <script>
+        // Redirect to login if not logged in, else go to home
+        const token = localStorage.getItem('tz_token');
+        const user = localStorage.getItem('tz_user');
+        if (token && user) {
+            window.location.replace('home.html');
+        } else {
+            window.location.replace('login.html');
+        }
+    </script>
+</head>
+
+<body></body>
+
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelZen — My Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .dashboard-wrapper {
+            max-width: 960px;
+            margin: 2.5rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-radius: var(--radius);
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .profile-avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-hover));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .profile-info h2 {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .profile-info p {
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            margin-top: 3px;
+        }
+
+        .profile-badge {
+            background: var(--accent-light);
+            color: var(--accent-color);
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-top: 8px;
+            display: inline-block;
+        }
+
+        .wishlist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.2rem;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <a href="home.html" class="logo">
+            <div class="logo-icon"><svg viewBox="0 0 24 24">
+                    <path d="M2.00032 12.0001L10.9996 13L11.9996 22.0001L21.9996 2.00012L2.00032 12.0001Z" />
+                </svg></div>
+            Travel<span>Zen</span>
+        </a>
+        <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+        <div class="nav-links">
+            <a href="home.html">Home</a>
+            <a href="packages.html">Packages</a>
+            <a href="bookings.html">My Trips</a>
+            <a href="dashboard.html" class="active nav-user" id="nav-user"></a>
+            <a href="#" id="nav-logout" class="nav-logout">Logout</a>
+            <a href="login.html" id="nav-login" class="btn-login" style="display:none">Sign In</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-wrapper">
+        <div class="profile-header" id="profile-header">
+            <div class="profile-avatar" id="avatar-letter">?</div>
+            <div class="profile-info">
+                <h2 id="profile-name">Loading...</h2>
+                <p id="profile-email"></p>
+                <span class="profile-badge">Member</span>
+            </div>
+            <div style="margin-left:auto">
+                <a href="bookings.html" class="btn"><i class="fas fa-suitcase"></i> My Trips</a>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="dashboard-grid" id="dash-stats"></div>
+
+        <!-- Recent bookings -->
+        <h3 style="margin:2rem 0 1rem;font-size:1.05rem;font-weight:700">Recent Bookings</h3>
+        <div id="recent-bookings" style="margin-bottom:2rem"></div>
+
+        <!-- Wishlist -->
+        <h3 style="margin:2rem 0 1rem;font-size:1.05rem;font-weight:700"><i class="far fa-heart"
+                style="color:#ef4444;margin-right:8px"></i>My Wishlist</h3>
+        <div class="wishlist-grid" id="wishlist-grid">
+            <p style="color:var(--text-secondary)">Loading wishlist...</p>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-bottom">© 2026 TravelZen. All rights reserved.</div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        const API = API_URL;
+        if (!isLoggedIn()) window.location.href = 'login.html';
+
+        async function loadDashboard() {
+            const user = getUser();
+            document.getElementById('profile-name').textContent = user.name;
+            document.getElementById('profile-email').textContent = user.email;
+            document.getElementById('avatar-letter').textContent = user.name?.charAt(0).toUpperCase() || '?';
+            document.getElementById('nav-user').textContent = '👤 ' + user.name;
+
+            const [bRes, wRes] = await Promise.all([
+                authFetch(`${API}/bookings/my`),
+                authFetch(`${API}/wishlist`)
+            ]);
+
+            const bookings = bRes ? await bRes.json() : [];
+            const wishlist = wRes ? await wRes.json() : [];
+
+            userWishlist = new Set(wishlist.map(p => p.id));
+
+            const confirmed = bookings.filter(b => b.status === 'Confirmed').length;
+            const spent = bookings.filter(b => b.status === 'Confirmed').reduce((s, b) => s + (b.totalPrice || 0), 0);
+
+            document.getElementById('dash-stats').innerHTML = `
+                <div class="metric-card"><div class="num">${bookings.length}</div><div class="lbl">Total Trips</div></div>
+                <div class="metric-card"><div class="num">${confirmed}</div><div class="lbl">Confirmed</div></div>
+                <div class="metric-card"><div class="num">₹${spent.toLocaleString()}</div><div class="lbl">Total Spent</div></div>
+                <div class="metric-card"><div class="num">${wishlist.length}</div><div class="lbl">Wishlist Items</div></div>`;
+
+            // Recent bookings
+            const el = document.getElementById('recent-bookings');
+            if (bookings.length === 0) {
+                el.innerHTML = `<div class="empty-state"><i class="fas fa-map-marked-alt"></i><h3>No trips yet</h3><p>Book your first adventure!</p><a href="packages.html" class="btn">Browse Packages</a></div>`;
+            } else {
+                el.innerHTML = `<div class="admin-grid"><table>
+                    <thead><tr><th>Package</th><th>Ref</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+                    <tbody>${bookings.slice(0, 5).map(b => `<tr>
+                        <td>${b.packageName}</td>
+                        <td style="font-family:monospace;font-size:0.8rem">${b.bookingRef || '—'}</td>
+                        <td>${b.date ? new Date(b.date).toLocaleDateString('en-IN') : '—'}</td>
+                        <td>₹${(b.totalPrice || 0).toLocaleString()}</td>
+                        <td><span class="badge ${b.status === 'Confirmed' ? 'badge-success' : 'badge-danger'}">${b.status}</span></td>
+                    </tr>`).join('')}</tbody></table></div>`;
+            }
+
+            // Wishlist
+            const wEl = document.getElementById('wishlist-grid');
+            if (wishlist.length === 0) {
+                wEl.innerHTML = `<p style="color:var(--text-secondary)">No items in wishlist yet. <a href="packages.html" style="color:var(--accent-color)">Browse packages →</a></p>`;
+            } else {
+                wEl.innerHTML = wishlist.map(pkg => `
+                    <div class="package-card" style="cursor:pointer" onclick="window.location.href='details.html?id=${pkg.id}'">
+                        <div class="card-img-wrap">
+                            <img src="${pkg.image}" alt="${pkg.name}" loading="lazy" style="height:160px;object-fit:cover;width:100%">
+                            <button class="wishlist-btn active" onclick="event.stopPropagation();toggleWishlist('${pkg.id}',this)"><i class="fas fa-heart"></i></button>
+                        </div>
+                        <div class="card-content" style="padding:1rem">
+                            <h3 style="font-size:0.95rem">${pkg.name}</h3>
+                            <p style="color:var(--accent-color);font-weight:700;font-size:0.95rem">₹${pkg.price.toLocaleString()}</p>
+                        </div>
+                    </div>`).join('');
+            }
+        }
+
+        loadDashboard();
+    </script>
+</body>
+
+</html>
